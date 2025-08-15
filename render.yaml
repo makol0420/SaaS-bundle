@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: saas-backend
+    env: node
+    plan: free
+    buildCommand: npm ci && npx prisma generate
+    startCommand: node src/index.js
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NODE_ENV
+        value: production
+      # Set the rest in the Render dashboard or as sync env vars
+      # DATABASE_URL, JWT_SECRET, SMTP_* , STRIPE_*
+    postdeployCommand: npx prisma migrate deploy

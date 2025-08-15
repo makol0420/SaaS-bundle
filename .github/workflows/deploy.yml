@@ -1,0 +1,40 @@
+name: Deploy
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  render:
+    if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Deploy
+        run: |
+          curl -fsSL -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+  railway:
+    if: ${{ secrets.RAILWAY_TOKEN != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Railway CLI
+        run: npm i -g @railway/cli
+      - name: Install deps (for prisma)
+        run: npm ci
+      - name: Login Railway
+        run: railway login --token "${{ secrets.RAILWAY_TOKEN }}"
+      - name: Link project
+        run: |
+          railway link --project "${{ secrets.RAILWAY_PROJECT_ID }}"
+          railway use --environment "${{ secrets.RAILWAY_ENV_ID }}"
+          railway use --service "${{ secrets.RAILWAY_SERVICE_NAME }}"
+      - name: Deploy
+        run: railway up --service "${{ secrets.RAILWAY_SERVICE_NAME }}" --detach
+      - name: Run Prisma migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: railway run npx prisma migrate deploy
