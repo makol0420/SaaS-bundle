@@ -44,7 +44,7 @@ async function sendVerificationEmail(user) {
 			expiresAt,
 		},
 	});
-	const verifyUrl = `${config.appUrl}/api/auth/verify-email?token=${rawToken}&userId=${user.id}`;
+	const verifyUrl = `${config.frontendUrl}/verify-email?token=${rawToken}&userId=${user.id}`;
 	await sendEmail({
 		to: user.email,
 		subject: 'Verify your email',

@@ -12,7 +12,7 @@ const { swagger } = require('./docs/swagger');
 const app = express();
 
 app.use(helmet());
-app.use(cors());
+app.use(cors({ origin: config.env === 'production' ? [config.frontendUrl] : '*'}));
 app.use(morgan('dev'));
 
 // Stripe webhook needs raw body. Capture raw buffer and also parse JSON.

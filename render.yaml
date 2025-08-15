@@ -12,6 +12,22 @@ services:
         value: 20
       - key: NODE_ENV
         value: production
-      # Set the rest in the Render dashboard or as sync env vars
-      # DATABASE_URL, JWT_SECRET, SMTP_* , STRIPE_*
+      - key: FRONTEND_URL
+        value: https://saas-frontend.onrender.com
     postdeployCommand: npx prisma migrate deploy
+
+  - type: web
+    name: saas-frontend
+    env: node
+    plan: free
+    buildCommand: cd apps/frontend && npm ci && npm run build
+    startCommand: cd apps/frontend && npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: saas-backend
+          property: host
+          env: https://$RENDER_SERVICE_HOST/api

@@ -21,6 +21,7 @@ module.exports = {
 	env: getEnv('NODE_ENV', 'development'),
 	port: parseInt(getEnv('PORT', '3000'), 10),
 	appUrl: getEnv('APP_URL', 'http://localhost:3000'),
+	frontendUrl: getEnv('FRONTEND_URL', 'http://localhost:3001'),
 	jwt: {
 		secret: getEnv('JWT_SECRET', 'changeme', true),
 		expiresIn: getEnv('JWT_EXPIRES_IN', '1h'),
